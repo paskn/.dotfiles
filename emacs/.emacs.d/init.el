@@ -1830,7 +1830,7 @@ DIR must include a .project file to be considered a project."
   ;;       ("M-p" . corfu-popupinfo-scroll-down)
   ;;       ("M-n" . corfu-popupinfo-scroll-up)
   ;;       ("M-d" . corfu-popupinfo-toggle))
-)
+  )
 
 ;; (use-package corfu-doc
 ;;   :straight t
