@@ -385,10 +385,13 @@ group by projectile projects.")
 
 (use-package ef-themes
   :straight (ef-themes :type git :host github :repo "protesilaos/ef-themes")
+  :init
+  ;; (setq ef-themes-mixed-fonts t)
   :config
   (set-face-attribute 'default nil :height 180)
-  :hook (emacs-startup . (lambda () (load-theme 'ef-owl :no-confirm)))
-  )
+  ;; :hook (emacs-startup . (lambda () (load-theme 'ef-deuteranopia-light :no-confirm) (set-face-attribute 'default nil :height 180)))
+  :hook (emacs-startup . (lambda () (load-theme 'ef-elea-dark :no-confirm) (set-face-attribute 'default nil :height 180)))
+)
 
 ;; colorize color names
 (use-package rainbow-mode
