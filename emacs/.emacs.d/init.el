@@ -1564,7 +1564,9 @@ DIR must include a .project file to be considered a project."
 
 (use-package agent-shell
   :straight (agent-shell :type git :host github :repo "xenodium/agent-shell")
-  :custom (agent-shell-file-completion-enabled t)
+  :custom
+  (agent-shell-file-completion-enabled t)
+  (agent-shell-session-strategy 'new)
   :config
   (setq agent-shell-anthropic-authentication
         (agent-shell-anthropic-make-authentication :login t))
