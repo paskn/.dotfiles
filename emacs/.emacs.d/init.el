@@ -1067,18 +1067,18 @@ targets."
     ;;  (variable-pitch-mode 1)
     ;;  (auto-fill-mode 1)
     (visual-line-mode 1)
-    ;;    Ensure that anything that should be fixed-pitch in Org files appears that way
-    (set-face-attribute 'org-block nil    :foreground nil :inherit 'fixed-pitch)
-    (set-face-attribute 'org-table nil    :inherit 'fixed-pitch)
-    (set-face-attribute 'org-formula nil  :inherit 'fixed-pitch)
-    (set-face-attribute 'org-code nil     :inherit '(shadow fixed-pitch))
-    (set-face-attribute 'org-table nil    :inherit '(shadow fixed-pitch))
-    (set-face-attribute 'org-verbatim nil :inherit '(shadow fixed-pitch))
-    (set-face-attribute 'org-special-keyword nil :inherit '(font-lock-comment-face fixed-pitch))
-    (set-face-attribute 'org-meta-line nil :inherit '(font-lock-comment-face fixed-pitch))
-    (set-face-attribute 'org-checkbox nil  :inherit 'fixed-pitch)
-    (set-face-attribute 'line-number nil :inherit 'fixed-pitch)
-    (set-face-attribute 'line-number-current-line nil :inherit 'fixed-pitch)
+    ;; ;;    Ensure that anything that should be fixed-pitch in Org files appears that way
+    ;; (set-face-attribute 'org-block nil    :foreground nil :inherit 'fixed-pitch)
+    ;; (set-face-attribute 'org-table nil    :inherit 'fixed-pitch)
+    ;; (set-face-attribute 'org-formula nil  :inherit 'fixed-pitch)
+    ;; (set-face-attribute 'org-code nil     :inherit '(shadow fixed-pitch))
+    ;; (set-face-attribute 'org-table nil    :inherit '(shadow fixed-pitch))
+    ;; (set-face-attribute 'org-verbatim nil :inherit '(shadow fixed-pitch))
+    ;; (set-face-attribute 'org-special-keyword nil :inherit '(font-lock-comment-face fixed-pitch))
+    ;; (set-face-attribute 'org-meta-line nil :inherit '(font-lock-comment-face fixed-pitch))
+    ;; (set-face-attribute 'org-checkbox nil  :inherit 'fixed-pitch)
+    ;; (set-face-attribute 'line-number nil :inherit 'fixed-pitch)
+    ;; (set-face-attribute 'line-number-current-line nil :inherit 'fixed-pitch)
     (setq display-line-numbers nil))
 
   (setq calendar-holidays
@@ -1113,7 +1113,8 @@ targets."
   (org-log-into-drawer t)
   (org-agenda-start-with-log-mode t)
   (org-todo-keywords
-   '((sequence "TODO(t)" "WAIT(w!)" "|" "CANCEL(c!)" "DONE(d!)")))
+   ;; '((sequence "TODO(t)" "WAIT(w!)" "|" "CANCEL(c!)" "DONE(d!)"))
+   '((sequence "BACKLOG(s)" "TODO(t)" "DOING(a)" "WAIT(w!)" "|" "DONE(d!)")))
   (org-use-speed-commands t)
   (org-image-actual-width nil)
   :config
@@ -1157,7 +1158,8 @@ targets."
   ;; (setq org-les
   ;;       '(ol-doi ol-w3m ol-bbdb ol-bibtex ol-docview ol-gnus ol-info ol-irc ol-mhe ol-rmail ol-eww)
   ;;       )
-  ;; Save the corresponding buffers
+
+  ;; Save org files after a task refile
   (defun gtd-save-org-buffers ()
     "Save `org-agenda-files' buffers without user confirmation.
 See also `org-save-all-org-buffers'"
@@ -1167,49 +1169,106 @@ See also `org-save-all-org-buffers'"
                            (when (member (buffer-file-name) org-agenda-files)
                              t)))
     (message "Saving org-agenda-files buffers... done"))
+  ;; Add savig after refile
+  (advice-add 'org-refile :after
+              (lambda (&rest _)
+                (gtd-save-org-buffers)))
   (add-to-list 'org-structure-template-alist '("sh" . "src shell"))
   (add-to-list 'org-structure-template-alist '("el" . "src emacs-lisp"))
   (add-to-list 'org-structure-template-alist '("py" . "src python"))
+
   (setq org-capture-templates
         `(("i" "Inbox..." entry (file+headline "inbox.org" "Tasks")
            ,(concat "* TODO %?\n"
                     "/Entered on/ %U"))
-          ))
+         ("a" "Appointment" entry (file "calendar.org")
+           "* %?\n:PROPERTIES:\n:calendar-id:\tpashakhin@gmail.com\n:END:\n:org-gcal:\n%^T--%^T\n:END:\n\n")) 
+          )
+
   (setq org-refile-targets
         '(("projects.org" :regexp . "\\(?:\\(?:Note\\|Task\\)s\\)")
           ("reference.org" :regexp . "\\(?:\\(?:Note\\|Task\\)s\\)")
           ("someday-maybe.org" :regexp . "\\(?:\\(?:Note\\|Task\\)s\\))")))
   (setq org-refile-use-outline-path 'file)
-  ;; Add it after refile
-  (advice-add 'org-refile :after
-              (lambda (&rest _)
-                (gtd-save-org-buffers)))
   (setq org-outline-path-complete-in-steps nil)
 
   ;; Configure custom agenda views
   (setq org-agenda-custom-commands
-      '(("i" "Infra"
-         ((tags "infra"
-                ((org-agenda-overriding-header "Work with the servers\n"))
-                ))
-         ((org-agenda-files '("~/org/projects.org"))))
-        ("w" "☢️ Waiting"
-         ((todo "WAIT"
-                ((org-agenda-overriding-header "☢️Track progress\n")))
-          (tags-todo "waiting"
-                     ((org-agenda-overriding-header ""))))
-         ((org-agenda-files '("~/org/projects.org"))))
-        ("l" "Teaching"
-         ((tags-todo "teaching"
-                     ((org-agenda-overriding-header "Teaching tasks\n"))
-                     ))
-         ((org-agenda-files '("~/org/projects.org"))))
-        ("r" "PhD/Research"
-         ((tags-todo "phd"
-                     ((org-agenda-overriding-header "To get the studies going\n"))
-                     ))
-         ((org-agenda-files '("~/org/projects.org"))))        
-        )))
+        '(("i" "Infra"
+           ((tags-todo "infra"
+                  ((org-agenda-overriding-header "Work with the servers\n"))
+                  ))
+           ((org-agenda-files '("~/org/projects.org" "~/org/current-kanban.org"))))
+          ("w" "☢️ Waiting"
+           ((todo "WAIT"
+                  ((org-agenda-overriding-header "☢️Track progress\n")))
+            (tags-todo "waiting"
+                       ((org-agenda-overriding-header ""))))
+           ((org-agenda-files '("~/org/projects.org" "~/org/current-kanban.org"))))
+          ("l" "Teaching"
+           ((tags-todo "teaching"
+                       ((org-agenda-overriding-header "Teaching tasks\n"))
+                       ))
+           ((org-agenda-files '("~/org/projects.org" "~/org/current-kanban.org"))))
+          ("r" "Writing/Research"
+           ((tags-todo "writing"
+                       ((org-agenda-overriding-header "To get the studies going\n"))
+                       ))
+           ((org-agenda-files '("~/org/projects.org" "~/org/current-kanban.org"))))
+          ("s" "Service"
+           ((tags-todo "service"
+                       ((org-agenda-overriding-header "Be of use and make your luck\n"))
+                       ))
+           ((org-agenda-files '("~/org/projects.org" "~/org/current-kanban.org"))))
+          ("d" "Tools"
+           ((tags-todo "tools"
+                       ((org-agenda-overriding-header "Make it work\n"))
+                       ))
+           ((org-agenda-files '("~/org/projects.org" "~/org/current-kanban.org"))))
+          ("h" "Living"
+           ((tags-todo "living"
+                       ((org-agenda-overriding-header "Get it good enough\n"))
+                       ))
+           ((org-agenda-files '("~/org/projects.org" "~/org/current-kanban.org"))))
+          )))
+
+
+(use-package org-kanban
+  :straight t
+  :after org)
+
+(use-package org-gcal
+  :straight t
+  :init
+  (load-file (expand-file-name "gcal-cred.el" user-emacs-directory))
+  :custom
+  (org-gcal-recurring-events-mode 'nested)
+  :config
+  (setq plstore-cache-passphrase-for-symmetric-encryption t)
+  ;; sync periodically
+  ;; Run ‘org-gcal-sync’ regularly not at startup, but at 8 AM every day,
+  ;; starting the next time 8 AM arrives.
+  (run-at-time
+   (let* ((now-decoded (decode-time))
+          (today-8am-decoded
+           (append '(0 0 8) (nthcdr 3 now-decoded)))
+          (now (encode-time now-decoded))
+          (today-8am (encode-time today-8am-decoded)))
+     (if (time-less-p now today-8am)
+         today-8am
+       (time-add today-8am (* 24 60 60))))
+   (* 24 60 60)
+   (defun my-org-gcal-sync-clear-token ()
+     "Sync calendar, clearing tokens first."
+     (interactive)
+     (require 'org-gcal)
+     (when org-gcal--sync-lock
+       (warn "%s" "‘my-org-gcal-sync-clear-token’: ‘org-gcal--sync-lock’ not nil - calling ‘org-gcal--sync-unlock’.")
+       (org-gcal--sync-unlock))
+     (org-gcal-sync-tokens-clear)
+     (org-gcal-sync)
+     nil))
+  )
 
 
 (use-package engrave-faces
@@ -1304,8 +1363,7 @@ DIR must include a .project file to be considered a project."
 (use-package denote
   :straight t
   :custom
-  (denote-directory "~/org/denote")
-  )
+  (denote-directory "~/org/denote"))
 
 (use-package denote-journal
   :straight t
