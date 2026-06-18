@@ -16,3 +16,7 @@
 # export MANPATH="/opt/local/share/man:$MANPATH"
 # Finished adapting your MANPATH environment variable for use with MacPorts.
 
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/sergei/.local/bin:$PATH"
