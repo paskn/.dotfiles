@@ -1958,7 +1958,13 @@ DIR must include a .project file to be considered a project."
   :config
   ;; see here https://old.reddit.com/r/emacs/comments/1g1bz04/lspdocker_with_pylsppyright_because_my_new_job/
   ;; it should ensure that tramp uses the remote path ??
-  (add-to-list ‘tramp-remote-path ‘tramp-own-remote-path)
+  ;; (add-to-list ‘tramp-remote-path ‘tramp-own-remote-path)
+  ;; https://coredumped.dev/2025/06/18/making-tramp-go-brrrr./
+  (setq
+   remote-file-name-inhibit-locks t
+   tramp-use-scp-direct-remote-copying t
+   remote-file-name-inhibit-auto-save-visited t
+   )
   )
 
 ;; Language Servers
