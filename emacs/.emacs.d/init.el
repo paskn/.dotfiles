@@ -37,11 +37,12 @@
 (use-package exec-path-from-shell
   :straight t
   :config
-  (when (memq window-system '(mac ns))
+  (when (memq window-system '(x))
     (setenv "SHELL" "/bin/zsh")
     (exec-path-from-shell-initialize)
     (exec-path-from-shell-copy-envs
-     '("PATH" "PKG_CONFIG_PATH"))))
+     '("PATH" "PKG_CONFIG_PATH")))
+  )
 
 ;; Default shell in term
 (unless
