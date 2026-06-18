@@ -1422,11 +1422,13 @@ DIR must include a .project file to be considered a project."
   :hook
   (LaTeX-mode . citar-capf-setup)
   (org-mode . citar-capf-setup)
+  (markdown-mode . citar-capf-setup)
   :custom
   (org-cite-insert-processor 'citar)
   (org-cite-follow-processor 'citar)
   (org-cite-activate-processor 'citar)
-  (citar-notes-paths '("~/Documents/personal/RoamNotes/citar/"))
+  ;; (citar-notes-paths '("~/Documents/personal/RoamNotes/citar/"))
+  (citar-bibliography '("/home/sergei/code/obvious-orca/ai-agents.bib"))
   (citar-open-entry 'citar-open-entry-zotero)
   :bind
   (:map org-mode-map :package org ("C-c b" . #'org-cite-insert))
