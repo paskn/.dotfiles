@@ -1349,6 +1349,7 @@ DIR must include a .project file to be considered a project."
   (setq markdown-disable-tooltip-prompt 1)
   (setq markdown-code-block-braces t)
   (setq markdown-fontify-code-blocks-natively t)
+  (add-to-list 'auto-mode-alist '("\\.md\\'" . mardown-mode))
 )
 
 ;; set-up bibligraphy work-flow
