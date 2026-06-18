@@ -1431,10 +1431,10 @@ DIR must include a .project file to be considered a project."
 ;;   :straight (transient :type git :host github :repo "magit/transient")
 ;; )
 
-(use-package direnv
-  :straight t
-  :config
-  (direnv-mode))
+;; (use-package direnv
+;;   :straight t
+;;   :config
+;;   (direnv-mode))
 
 (use-package magit
   :straight t
@@ -2169,7 +2169,6 @@ Meant to be used as a body-function in display-buffer-alist"
              '("\\`\\*\\(Warnings\\|Compile-Log\\|Org Links\\)\\*\\'"
                (display-buffer-no-window)
                (allow-no-window . t)))
-
 
 (use-package envrc
   :straight t
