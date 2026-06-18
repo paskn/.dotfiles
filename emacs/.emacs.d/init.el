@@ -1548,9 +1548,9 @@ DIR must include a .project file to be considered a project."
                                    (ess-R-fl-keyword:F&T . t)))
   (setq ess-nuke-trailing-whitespace-p t
         ess-use-ido nil
-        ess-use-R-completion t
-        ess-use-auto-complete 'script-only
-        ess-use-company nil)
+        ess-use-R-completion nil
+        ess-use-auto-complete t
+        ess-use-company t)
   ;; fix code highlighting in repl
   ;; https://github.com/emacs-ess/ESS/issues/1199
   (defun my-inferior-ess-init ()
@@ -1581,34 +1581,34 @@ DIR must include a .project file to be considered a project."
                                 (slot . 1)
                                 (window-width . 0.5)
                                 (reusable-frames . nil))))
-  (ess-set-style 'RStudio)
-  )
-
-;; help with RMarkdown
-(use-package poly-markdown
-  :defer t
-  :straight t
-  :config
-    (define-innermode poly-text-R-innermode
-    :indent-offset 2
-    :head-matcher (cons "^[ \t]*\\(```[ \t]*{?[[:alpha:]].*\n\\)" 1)
-    :tail-matcher (cons "^[ \t]*\\(```\\)[ \t]*$" 1)
-    :mode 'ess-r-mode
-    :head-mode 'host
-    :tail-mode 'host)
-  (define-polymode poly-text-R-mode
-    :hostmode 'pm-host/text
-    :innermodes '(poly-text-R-innermode))
 )
-;; some help with Rmd files
-(use-package poly-R
-  :defer t
-  :straight t
-  :config
-  (add-to-list 'auto-mode-alist '("\\.Rmd" . poly-R)))
+
+;; ;; help with RMarkdown
+;; (use-package poly-markdown
+;;   :defer t
+;;   :straight t
+;;   :config
+;;     (define-innermode poly-text-R-innermode
+;;     :indent-offset 2
+;;     :head-matcher (cons "^[ \t]*\\(```[ \t]*{?[[:alpha:]].*\n\\)" 1)
+;;     :tail-matcher (cons "^[ \t]*\\(```\\)[ \t]*$" 1)
+;;     :mode 'ess-r-mode
+;;     :head-mode 'host
+;;     :tail-mode 'host)
+;;   (define-polymode poly-text-R-mode
+;;     :hostmode 'pm-host/text
+;;     :innermodes '(poly-text-R-innermode))
+;; )
+;; ;; some help with Rmd files
+;; (use-package poly-R
+;;   :defer t
+;;   :straight t
+;;   :config
+;;   (add-to-list 'auto-mode-alist '("\\.Rmd" . poly-R)))
 
 (use-package quarto-mode
-  :defer t
+  :straight t
+  ;; :defer t
   :mode (("\\.qmd" . poly-quarto-mode)))
 
 (use-package conda
@@ -1705,16 +1705,16 @@ DIR must include a .project file to be considered a project."
   ;; :straight (:files (:defaults "extensions/*"))
   :defer 1
   :straight (corfu
-         :type git
-         :host github
-         :repo "emacs-straight/corfu"
-         :files ("*" "extensions/*.el" (:exclude ".git")))
+             :type git
+             :host github
+             :repo "emacs-straight/corfu"
+             :files ("*" "extensions/*.el" (:exclude ".git")))
   :custom
   (corfu-auto-delay 0.0)                ;No delay for completion
   (corfu-quit-at-boundary 'separator)
   (add-to-list 'corfu-margin-formatters #'+corfu-icons-margin-formatter)
   (corfu-cycle t)             ;; Enable cycling for `corfu-next/previous'
-  (corfu-preselect-first 'prompt) ;; Disable candidate preselection
+  (corfu-preselect 'first) ;; Disable candidate preselection
   (corfu-separator ?\s)
   (corfu-popupinfo-delay '(0 . 0))
   :hook ((corfu-mode . corfu-popupinfo-mode))
@@ -1736,6 +1736,24 @@ DIR must include a .project file to be considered a project."
                                    corfu-quit-no-match t
                                    corfu-auto nil)
               (corfu-mode)))
+  (defun my/corfu-ess-r-insert-parens (orig-fun &rest args)
+    "Insert '()' after completion finishes in R modes."
+    (let ((pt (point)))
+      (apply orig-fun args)
+      ;; Trigger only if text was inserted AND the completion UI fully closed
+      (when (and (> (point) pt)
+                 (not completion-in-region-mode)
+                 (derived-mode-p 'ess-r-mode 'inferior-ess-r-mode))
+        (unless (looking-at-p "[ \t]*(")
+          (insert "()")
+          (backward-char 1)))))
+
+  (advice-add 'corfu-insert :around #'my/corfu-ess-r-insert-parens)
+  (advice-add 'corfu-complete :around #'my/corfu-ess-r-insert-parens)
+  ;; Force TAB to fully insert the candidate and trigger the advice
+  (with-eval-after-load 'corfu
+    (define-key corfu-map (kbd "TAB") #'corfu-insert)
+    (define-key corfu-map (kbd "<tab>") #'corfu-insert))
   ;; :bind
   ;; (:map corfu-map
   ;;       ("TAB" . corfu-next)
@@ -1887,11 +1905,22 @@ DIR must include a .project file to be considered a project."
   (eglot-events-buffer-size 0)
   (eglot-connect-timeout nil)
   :config
+  (defun my/ess-eglot-capf ()
+    (when (derived-mode-p 'ess-r-mode)
+      (setq-local completion-at-point-functions
+                  (list (cape-capf-super
+                         #'eglot-completion-at-point
+                         (cape-company-to-capf #'company-R-objects)
+                         (cape-company-to-capf #'company-R-args))))))
   (setq eglot-confirm-server-initiated-edits nil)
   (fset #'jsonrpc--log-event #'ignore)
   (setq completion-category-overrides '((eglot (styles orderless))))
-  ;; (add-hook 'ess-r-mode-hook #'eglot-ensure)
   (add-to-list 'eglot-server-programs '(markdown-mode . ("marksman")))
+  (add-to-list 'eglot-server-programs '(ess-r-mode . ("rass" "r-langserv-air")))
+  ;; (add-to-list
+  ;;  'eglot-server-programs
+  ;;  '(ess-r-mode . `(("R" "--slave" "-e" "languageserver::run()")
+  ;;                  ("air" "language-server"))))
   (add-hook 'python-mode #'eglot-ensure)
   (setq eglot-stay-out-of '(company cape corfu))
   :preface
@@ -1910,6 +1939,7 @@ DIR must include a .project file to be considered a project."
          ;; (inferior-ess-mode . eglot-ensure)
          (julia-mode . eglot-ensure)
          (python-mode . eglot-ensure)
+         (eglot-managed-mode-hook my/ess-eglot-capf)
          )
   )
 
