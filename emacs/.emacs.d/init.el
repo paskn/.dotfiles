@@ -478,8 +478,9 @@ The DWIM behaviour of this command is as follows:
   ;; (pixel-scroll-precision-mode 1)
   (setq show-paren-delay 0)
   (setq-default scroll-preserve-screen-position t)
-  (setq-default scroll-conservatively 1) ; affects `scroll-step'
-  (setq-default scroll-margin 0)
+  ;; (setq-default scroll-conservatively 1) ; affects `scroll-step' -
+  ;; ultrascroll takes care of it now; see below
+  ;; (setq-default scroll-margin 0) 
   (setq undo-outer-limit 24844840 * 5)
   (electric-pair-mode 1)
   ;; (delete-selection-mode 1)
