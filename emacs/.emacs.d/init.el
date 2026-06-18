@@ -1508,6 +1508,7 @@ DIR must include a .project file to be considered a project."
   :init
   (setq magit-display-buffer-function #'magit-display-buffer-fullframe-status-v1
         magit-diff-hide-trailing-cr-characters t)
+  (setq magit-refresh-status-buffer nil) ;testing if this is snappier
   ;; :custom
   ;; (magit-display-buffer-function 'magit-display-buffer-fullframe-status-v1)
   ;; (magit-diff-hide-trailing-cr-characters t)
