@@ -530,7 +530,8 @@ The DWIM behaviour of this command is as follows:
   ;; make C-x b respectfull of display-buffer-alist
   (setopt switch-to-buffer-obey-display-actions t)
   (setopt switch-to-buffer-in-dedicated-window 'pop)
-  
+  (setq find-library-include-other-files nil) ; Emacs 29
+  (setq window-combination-resize t)          ; testing if its better
   :bind
   ("s-/" . set-mark-command)
   :custom
@@ -2167,7 +2168,7 @@ Meant to be used as a body-function in display-buffer-alist"
 ;; Right side: shells and agents
 (add-to-list 'display-buffer-alist
              `(,(rx (| "*eshell*"
-                       "*vterm*"
+                       ;; "*vterm*"
                        (seq line-start
                              "Claude Code Agent @"
                              (0+ not-newline)
