@@ -114,6 +114,9 @@ alias open="xdg-open"
 alias pbcopy='xsel --clipboard --input'
 alias pbpaste='xsel --clipboard --output'
 
+# drop into R to start new rix env
+alias rix='nix-shell -p R rPackages.rix'
+
 export ALTERNATE_EDITOR=""
 export EDITOR="emacsclient -t"
 
