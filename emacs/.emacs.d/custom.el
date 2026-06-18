@@ -139,11 +139,14 @@
  '(notmuch-search-oldest-first nil)
  '(notmuch-show-logo nil)
  '(notmuch-wash-wrap-lines-length 70)
+ '(org-fold-core-style 'overlays)
  '(org-latex-pdf-process
    '("pdflatex -shell-escape -interaction nonstopmode -output-directory %o %f"
      "pdflatex --shell-escape -interaction nonstopmode -output-directory %o %f"))
  '(org-safe-remote-resources
-   '("\\`https://fniessen\\.github\\.io/org-html-themes/org/theme-readtheorg\\.setup\\'"))
+   '("\\`https://gitlab\\.com\\(?:/\\|\\'\\)"
+     "\\`https://fniessen\\.github\\.io\\(?:/\\|\\'\\)"
+     "\\`https://fniessen\\.github\\.io/org-html-themes/org/theme-readtheorg\\.setup\\'"))
  '(pdf-tools-handle-upgrades t)
  '(python-indent-guess-indent-offset-verbose nil)
  '(python-shell-completion-native-enable nil)
