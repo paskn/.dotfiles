@@ -1100,6 +1100,7 @@ targets."
   (setq org-fold-core-style 'overlays)
   :demand t
   :hook (org-mode . sp/org-mode-setup)
+  :bind (:map org-mode-map ("C-'" . nil))
   :custom
   (org-directory "~/org")
   (org-agenda-files '("~/org/projects.org"))
