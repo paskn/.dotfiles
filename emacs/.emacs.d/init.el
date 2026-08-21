@@ -575,25 +575,62 @@ The DWIM behaviour of this command is as follows:
   :config
   (ultra-scroll-mode 1))
 
-(use-package vterm
+(use-package ghostel
   :straight t
   :defer t
-  :bind (:map vterm-mode-map
-              ("C-q" . crux-other-window-or-switch-buffer))
+  :bind (("C-x m" . ghostel)
+         :map ghostel-semi-char-mode-map
+         ("C-q" . crux-other-window-or-switch-buffer)
+         ("C-s"  . consult-line)
+         ("C-k"  . my/ghostel-send-C-k-and-kill)
+         ;; ;; I'm used to go up/down the shell history with M-n/p from eshell
+         ;; ;; Simulate this behavior in ghostel by sending C-p and C-n
+         ("M-p" . (lambda () (interactive) (ghostel-send-key "p" "ctrl")))
+         ("M-n" . (lambda () (interactive) (ghostel-send-key "n" "ctrl")))
+         :map project-prefix-map
+         ("m" . ghostel-project)
+         ("M" . ghostel-project-list-buffers)
+         ;; disable skeleton-pairs for ghostel https://github.com/dakra/ghostel/issues/561 
+         :map ghostel-mode-map
+         ("(" . self-insert-command)
+         ("\"" . self-insert-command)
+         ("\'" . self-insert-command)
+         ("[" . self-insert-command)
+         ("{" . self-insert-command)
+         ("\`" . self-insert-command)
+         ("<" . self-insert-command))
   :config
-  (setq vterm-max-scrollback 100000)
-  (setq vterm-timer-delay 0.005)        ;makes it feel snappier
-  
-  ;; Tell vterm to ignore C-q and let Emacs's global map handle it
-  ;; (add-to-list 'vterm-keymap-exceptions "C-q")
-  ;; (keymap-global-set "C-q" 'crux-other-window-or-switch-buffer)
-  (add-hook 'vterm-mode (lambda () (setq-local global-hl-line-mode nil)))
-  (add-hook 'vterm-copy-mode (lambda () (call-interactively 'hl-line-mode)))
-  )
+  (setq ghostel-tramp-shell-integration t)
+  (defun my/ghostel-send-C-k-and-kill ()
+    "Send `C-k' to ghostel.
+Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
+    (interactive)
+    (kill-ring-save (point) (line-end-position))
+    (ghostel-send-key "k" "ctrl"))
 
-(use-package multi-vterm
-  :straight t
-  :after vterm)
+  (add-to-list 'project-switch-commands '(ghostel-project "Ghostel") t)
+  (add-to-list 'project-switch-commands '(ghostel-project-list-buffers "Ghostel buffers") t)
+  (add-to-list 'ghostel-eval-cmds '("magit-status-setup-buffer" magit-status-setup-buffer)))
+
+;; (use-package vterm
+;;   :straight t
+;;   :defer t
+;;   :bind (:map vterm-mode-map
+;;               ("C-q" . crux-other-window-or-switch-buffer))
+;;   :config
+;;   (setq vterm-max-scrollback 100000)
+;;   (setq vterm-timer-delay 0.005)        ;makes it feel snappier
+  
+;;   ;; Tell vterm to ignore C-q and let Emacs's global map handle it
+;;   ;; (add-to-list 'vterm-keymap-exceptions "C-q")
+;;   ;; (keymap-global-set "C-q" 'crux-other-window-or-switch-buffer)
+;;   (add-hook 'vterm-mode (lambda () (setq-local global-hl-line-mode nil)))
+;;   (add-hook 'vterm-copy-mode (lambda () (call-interactively 'hl-line-mode)))
+;;   )
+
+;; (use-package multi-vterm
+;;   :straight t
+;;   :after vterm)
 
 ;; more precision in movement across windows
 ;; act on windows during C-x o:
